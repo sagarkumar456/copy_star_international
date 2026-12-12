@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://copystarinternational.com/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/copystar-logo.png</image:loc>
+      <image:title>COPYSTAR International Logo</image:title>
+      <image:caption>COPYSTAR International — Photocopier Machines, Genuine Parts and Service by Sandeep Das, Kathmandu</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/xerox-office-copier.png</image:loc>
+      <image:title>Xerox office copier</image:title>
+      <image:caption>Xerox multifunction office photocopier machine from COPYSTAR International</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/canon-office-copier.png</image:loc>
+      <image:title>Canon multifunction copier</image:title>
+      <image:caption>Canon multifunction office copier machine from COPYSTAR International</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/xerox-black-toner.png</image:loc>
+      <image:title>Black toner for Xerox</image:title>
+      <image:caption>Black toner cartridge for Xerox photocopier machines</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/canon-black-toner.png</image:loc>
+      <image:title>Black toner for Canon</image:title>
+      <image:caption>Black toner cartridge for Canon photocopier printers</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/colour-toner.png</image:loc>
+      <image:title>CMYK toner selection</image:title>
+      <image:caption>Cyan, magenta, yellow and black colour toner cartridges</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/drive-gear.png</image:loc>
+      <image:title>Copier drive gear</image:title>
+      <image:caption>Replacement copier drive gear for supported photocopier mechanisms</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/fuser-gear.png</image:loc>
+      <image:title>Fuser drive gear</image:title>
+      <image:caption>Replacement fuser drive gear for photocopier fuser assemblies</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/fuser-roller.png</image:loc>
+      <image:title>Upper fuser roller</image:title>
+      <image:caption>Upper fuser heat roller replacement for photocopier fuser assemblies</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/pressure-roller.png</image:loc>
+      <image:title>Lower pressure roller</image:title>
+      <image:caption>Lower silicone pressure roller for photocopier fuser assemblies</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/feed-roller.png</image:loc>
+      <image:title>Paper feed roller set</image:title>
+      <image:caption>Replacement paper pickup and feed roller set for copiers</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/drum-unit.png</image:loc>
+      <image:title>Imaging drum unit</image:title>
+      <image:caption>OPC imaging drum unit replacement for printing systems</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://copystarinternational.com/assets/cartridge-chip.png</image:loc>
+      <image:title>Cartridge chip</image:title>
+      <image:caption>Model-specific reset chip for toner cartridges</image:caption>
+    </image:image>
+  </url>
+</urlset>

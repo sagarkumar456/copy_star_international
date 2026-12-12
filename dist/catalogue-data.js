@@ -16,12 +16,37 @@ export const products=[
  item('cartridge-chip','Cartridge chip','Spare parts','Multi-brand','cartridge-chip.png','Model-specific chip enquiries for toner cartridges.',[['Fit','Cartridge code and machine model required'],['Version','Firmware compatibility must be confirmed'],['Supply','Availability confirmed on enquiry']])
 ];
 export const categories=['All products','Machines','Toner cartridges','Spare parts','Gears'];
+const synonyms={color:'colour',photocopier:'copier',mfp:'multifunction',printer:'copier',opc:'drum',pickup:'feed',reset:'chip',teflon:'fuser',heat:'fuser',silicone:'pressure',ink:'toner'};
+function nearWord(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return true;}
+ const [s,l]=a.length<b.length?[a,b]:[b,a];
+ for(let i=0,j=0,d=0;i<s.length;i++,j++)if(s[i]!==l[j]){if(++d>1)return false;i--;}
+ return true;
+}
+function matchScore(p,terms){
+ if(!terms.length)return 1;
+ const title=`${p.name} ${p.brand} ${p.category}`.toLowerCase();
+ const hay=`${title} ${p.description} ${p.details.flat().join(' ')}`.toLowerCase();
+ const words=hay.match(/[a-z]{4,}/g)||[];
+ let score=0;
+ for(const raw of terms){
+  const term=synonyms[raw]||raw;
+  if(title.includes(term))score+=3;
+  else if(hay.includes(term))score+=2;
+  else if(term.length>=4&&!/\d/.test(term)&&words.some(w=>nearWord(term,w)))score+=1;
+  else return 0;
+ }
+ return score;
+}
 export function selectProducts({query='',category='All products',brand='All brands',availability='all',sort='featured'}={}){
  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- let result=products.filter(p=>(category==='All products'||p.category===category)&&
+ let scored=products.filter(p=>(category==='All products'||p.category===category)&&
  (brand==='All brands'||p.brand===brand)&&
- (availability==='all'||p.stock===availability)&&
- terms.every(term=>`${p.name} ${p.category} ${p.brand} ${p.description} ${p.details.flat().join(' ')}`.toLowerCase().includes(term)));
+ (availability==='all'||p.stock===availability))
+ .map(p=>({p,score:matchScore(p,terms)})).filter(x=>x.score>0);
+ if(sort==='featured'&&terms.length)scored.sort((a,b)=>b.score-a.score);
+ const result=scored.map(x=>x.p);
  if(sort==='name')result.sort((a,b)=>a.name.localeCompare(b.name));
  if(sort==='price')result.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
  return result;

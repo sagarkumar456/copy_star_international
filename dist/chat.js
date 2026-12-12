@@ -292,6 +292,7 @@ import { sendEnquiry } from './email-config.js';
       <div class="chat-card-header">
         <span>✉️</span>
         <div>${t.cardTitle}</div>
+        <button type="button" class="chat-card-close" aria-label="Close form" title="Close">×</button>
       </div>
       <p style="margin: 0; font-size: 11px; color: #555;">
         ${t.cardDesc}
@@ -323,6 +324,10 @@ import { sendEnquiry } from './email-config.js';
     const phoneInput = card.querySelector('.card-phone');
     const messageInput = card.querySelector('.card-message');
     const submitBtn = card.querySelector('.chat-card-submit');
+    const cardCloseBtn = card.querySelector('.chat-card-close');
+    if (cardCloseBtn) {
+      cardCloseBtn.addEventListener('click', () => card.remove());
+    }
 
     submitBtn.addEventListener('click', async () => {
       const name = nameInput.value.trim();
@@ -364,6 +369,7 @@ import { sendEnquiry } from './email-config.js';
             : `Hello Sandeep Das, I just sent an enquiry via COPYSTAR live chat. My name is ${name} (${phone || email}). Requirements: ${message}`
         );
 
+        card.classList.add('is-submitted');
         card.innerHTML = `
           <div class="chat-success-box">
             <div class="chat-success-title">${t.successTitle}</div>
@@ -798,7 +804,10 @@ import { sendEnquiry } from './email-config.js';
       appendMessage(res.reply, 'bot');
 
       if (res.action === 'show_card') {
-        appendContactCard(res.prefilledEmail || '', res.prefilledPhone || '', cleanText);
+        const openCard = messagesBox.querySelector('.chat-contact-card:not(.is-submitted)');
+        if (!openCard) {
+          appendContactCard(res.prefilledEmail || '', res.prefilledPhone || '', cleanText);
+        }
       }
 
       if (res.chips && res.chips.length) {

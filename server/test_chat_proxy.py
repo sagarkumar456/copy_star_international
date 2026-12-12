@@ -102,6 +102,39 @@ class ChatProxyTests(unittest.TestCase):
         self.assertEqual(status, 429)
         self.assertTrue(data["fallback"])
 
+    def test_origin_and_daily_cap(self):
+        os.environ["GEMINI_API_KEY"] = "test-secret-key"
+        status, _ = self._req(
+            "/api/chat",
+            method="POST",
+            body={"message": "hi"},
+            headers={"Origin": "https://evil.example.com", "X-Real-IP": "198.51.100.2"},
+        )
+        self.assertEqual(status, 403)
+
+        daily_limiter = chat_proxy.RateLimiter(max_requests=10, window_seconds=60, daily_max=2)
+        handler_cls = chat_proxy.make_handler(
+            daily_limiter,
+            lambda m, h, l, k, mod: {"reply": "ok", "lang": "en", "show_card": False, "chips": []},
+        )
+        for idx in range(2):
+            s, _ = _invoke_handler(
+                handler_cls,
+                "POST",
+                "/api/chat",
+                body={"message": "hi"},
+                headers={"X-Real-IP": f"198.51.100.{idx + 10}"},
+            )
+            self.assertEqual(s, 200)
+        s, _ = _invoke_handler(
+            handler_cls,
+            "POST",
+            "/api/chat",
+            body={"message": "hi"},
+            headers={"X-Real-IP": "198.51.100.99"},
+        )
+        self.assertEqual(s, 429)
+
     def test_parse_markdown_fenced_json(self):
         parsed = chat_proxy.parse_gemini_payload(
             '```json\n{"reply":"Hello!","lang":"en","show_card":false,"chips":[]}\n```'

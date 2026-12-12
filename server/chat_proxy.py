@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_MESSAGE_CHARS = 1200
 MAX_HISTORY_ITEMS = 10
 RATE_LIMIT_MAX = 25
@@ -311,3 +311,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

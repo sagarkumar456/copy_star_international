@@ -12,6 +12,8 @@ import { sendEnquiry } from './email-config.js';
 
   let currentLang = 'en'; // 'en' | 'ne'
   let hasInitialized = false;
+  let isSending = false;
+  let conversationHistory = [];
   let userProfile = {
     name: '',
     email: '',
@@ -266,7 +268,7 @@ import { sendEnquiry } from './email-config.js';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chat-chip';
-      btn.innerHTML = `${chip.icon} <span>${chip.label}</span>`;
+      btn.innerHTML = `${escapeHtml(chip.icon || '💬')} <span>${escapeHtml(chip.label)}</span>`;
       btn.addEventListener('click', () => {
         container.remove();
         handleUserMessage(chip.query || chip.label);
@@ -734,25 +736,65 @@ import { sendEnquiry } from './email-config.js';
     };
   }
 
+  async function fetchGeminiChatReply(cleanText) {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: cleanText,
+        history: conversationHistory.slice(-10),
+        lang: currentLang
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    if (!data || !data.ok || !data.reply) {
+      throw new Error('Invalid AI response');
+    }
+    return data;
+  }
+
   // Handle User Input Submission
-  function handleUserMessage(text) {
+  async function handleUserMessage(text) {
     const cleanText = text.trim();
-    if (!cleanText) return;
+    if (!cleanText || isSending) return;
+
+    isSending = true;
+    const historySnapshot = conversationHistory.slice(-10);
 
     // Record user message in history
     userProfile.messageHistory.push(`Customer: ${cleanText}`);
     appendMessage(cleanText, 'user');
     chatInput.value = '';
-
-    // Show AI typing and reply
     showTyping(true);
-    const delay = Math.min(900, Math.max(350, cleanText.length * 18));
 
-    setTimeout(() => {
-      showTyping(false);
-      const res = generateHumanAIResponse(cleanText);
+    try {
+      let res;
+      try {
+        // Send prior history (before adding current message) + current message
+        conversationHistory = historySnapshot;
+        res = await fetchGeminiChatReply(cleanText);
+        if (res.lang && (res.lang === 'en' || res.lang === 'ne') && res.lang !== currentLang) {
+          setLanguage(res.lang, false);
+        }
+      } catch (_err) {
+        // Seamless local fallback if Gemini API key isn't set or upstream is busy
+        const delay = Math.min(700, Math.max(250, cleanText.length * 14));
+        await new Promise(resolve => setTimeout(resolve, delay));
+        res = generateHumanAIResponse(cleanText);
+      }
+
+      conversationHistory.push({ role: 'user', text: cleanText });
+      conversationHistory.push({ role: 'model', text: res.reply });
+      if (conversationHistory.length > 20) {
+        conversationHistory = conversationHistory.slice(-20);
+      }
+
       userProfile.messageHistory.push(`AI: ${res.reply}`);
-
+      showTyping(false);
       appendMessage(res.reply, 'bot');
 
       if (res.action === 'show_card') {
@@ -762,7 +804,10 @@ import { sendEnquiry } from './email-config.js';
       if (res.chips && res.chips.length) {
         appendChips(res.chips);
       }
-    }, delay);
+    } finally {
+      showTyping(false);
+      isSending = false;
+    }
   }
 
   // Toggle Chat Window
